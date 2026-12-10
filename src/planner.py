@@ -1,8 +1,33 @@
 from src.geoapify_service import buscar_lugares_geoapify, calcular_ruta
 
 
-def construir_prompt(consulta, preferencias, contexto_rag, lugares_api, info_rutas):
-    # Formatear la lista de lugares reales
+MENSAJES_HISTORIAL = 4
+LARGO_MAXIMO_MENSAJE = 3000
+
+
+def formatear_historial(historial):
+    """
+    Convierte los últimos mensajes de la conversación en texto
+    para incluirlos en el prompt.
+    """
+
+    if not historial:
+        return ""
+
+    lineas = []
+
+    for rol, texto in historial[-MENSAJES_HISTORIAL:]:
+
+        nombre = "Usuario" if rol == "user" else "TravelAI"
+
+        if len(texto) > LARGO_MAXIMO_MENSAJE:
+            texto = texto[:LARGO_MAXIMO_MENSAJE] + "\n[...]"
+
+        lineas.append(f"{nombre}: {texto}")
+
+    return "\n\n".join(lineas)
+
+def construir_prompt(consulta, preferencias, contexto_rag, lugares_api, info_rutas, historial=None):
     texto_lugares = ""
     if lugares_api:
         texto_lugares = "\n".join(
@@ -12,8 +37,22 @@ def construir_prompt(consulta, preferencias, contexto_rag, lugares_api, info_rut
     else:
         texto_lugares = "No se obtuvieron lugares específicos de la API."
 
-    # Formatear estimaciones de tiempo/distancia
     texto_rutas = info_rutas if info_rutas else "Distancias caminables en la zona."
+    
+    # Conversación previa (solo si el usuario está continuando el mismo viaje)
+    texto_historial = formatear_historial(historial)
+
+    if texto_historial:
+        seccion_historial = f"""
+CONVERSACIÓN PREVIA CON EL USUARIO:
+El usuario está continuando una conversación sobre este mismo viaje.
+Si en su solicitud actual pide modificar el itinerario anterior, partí de ese
+itinerario y aplicá los cambios pedidos, respetando las preferencias de arriba.
+
+{texto_historial}
+"""
+    else:
+        seccion_historial = ""
 
     prompt = f"""
 Eres TravelAI, un sistema experto de planificación inteligente de viajes y turismo.
@@ -47,7 +86,8 @@ LUGARES REALES VERIFICADOS (API GEOAPIFY PLACES):
 DATOS DE TRASLADO Y RUTAS (API GEOAPIFY ROUTING):
 {texto_rutas}
 
-SOLICITUD ORIGINAL DEL USUARIO:
+{seccion_historial}
+SOLICITUD ACTUAL DEL USUARIO:
 "{consulta}"
 
 Genera una respuesta cordial y estructurada con el itinerario completo:
@@ -55,9 +95,17 @@ Genera una respuesta cordial y estructurada con el itinerario completo:
     return prompt
 
 
-def generar_plan(consulta, preferencias, retriever, generar_respuesta):
+def generar_plan(consulta, preferencias, retriever, generar_respuesta, historial=None):
     print("\n   [1/4] 📚 Consultando base de conocimiento RAG...")
-    resultados = retriever.invoke(consulta)
+        # Se agregan destino e intereses a la búsqueda para que mensajes cortos
+    # como "cambialo a 2 días" igual encuentren la información del viaje
+    consulta_rag = " ".join(
+        [preferencias.get("destino") or ""]
+        + (preferencias.get("intereses") or [])
+        + [consulta]
+    ).strip()
+
+    resultados = retriever.invoke(consulta_rag)
     contexto_rag = "\n\n".join(doc.page_content for doc in resultados)
 
     print("   [2/4] 📍 Obteniendo lugares reales vía Geoapify Places...")
@@ -83,7 +131,7 @@ def generar_plan(consulta, preferencias, retriever, generar_respuesta):
             )
 
     print("   [4/4] 🤖 Generando itinerario experto con Gemini...")
-    prompt = construir_prompt(consulta, preferencias, contexto_rag, lugares_api, info_rutas)
+    prompt = construir_prompt(consulta, preferencias, contexto_rag, lugares_api, info_rutas, historial)
     respuesta = generar_respuesta(prompt)
 
     return respuesta

@@ -141,10 +141,11 @@ def actualizar_titulo(conversacion_id):
     """
     Pone como título de la conversación los destinos consultados
     en ella, por ejemplo: "Buenos Aires (3 días), Córdoba (2 días)".
-    Si no se detectó ningún destino, se deja el título original.
+    Cada destino aparece una sola vez, con la cantidad de días más
+    reciente. Si no se detectó ningún destino, se deja el título original.
     """
 
-    destinos = []
+    dias_por_destino = {}
 
     for mensaje in obtener_mensajes(conversacion_id):
 
@@ -154,23 +155,26 @@ def actualizar_titulo(conversacion_id):
         preferencias = mensaje["datos"]["preferencias"]
         destino = preferencias.get("destino")
 
-        if not destino:
-            continue
+        if destino:
+            dias_por_destino[destino] = preferencias.get("dias")
 
-        dias = preferencias.get("dias")
-        texto = f"{destino} ({dias} {'día' if dias == 1 else 'días'})" if dias else destino
-
-        if texto not in destinos:
-            destinos.append(texto)
-
-    if not destinos:
+    if not dias_por_destino:
         return
+
+    partes = []
+
+    for destino, dias in dias_por_destino.items():
+
+        if dias:
+            partes.append(f"{destino} ({dias} {'día' if dias == 1 else 'días'})")
+        else:
+            partes.append(destino)
 
     with conectar() as conexion:
 
         conexion.execute(
             "UPDATE conversaciones SET titulo = ? WHERE id = ?",
-            (", ".join(destinos), conversacion_id)
+            (", ".join(partes), conversacion_id)
         )
 
 

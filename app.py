@@ -235,9 +235,25 @@ def responder(mensaje, historial, conversacion_id):
 
     historial = historial + [{"role": "user", "content": mensaje}]
 
+    historial_previo = []
+    preferencias_previas = None
+
+    if conversacion_id is not None:
+
+        mensajes_previos = db.obtener_mensajes(conversacion_id)
+
+        historial_previo = [
+            (m["rol"], m["contenido"]) for m in mensajes_previos
+        ]
+
+        for m in reversed(mensajes_previos):
+            if m["rol"] == "assistant" and m["datos"]:
+                preferencias_previas = m["datos"]["preferencias"]
+                break
+
     try:
 
-        resultado = planificar_viaje(mensaje)
+        resultado = planificar_viaje(mensaje, historial_previo, preferencias_previas)
 
     except Exception as e:
 
@@ -257,7 +273,6 @@ def responder(mensaje, historial, conversacion_id):
         formatear_validacion(resultado["validacion"])
     )
 
-    # Guardar en la base de datos
     if conversacion_id is None:
         conversacion_id = db.crear_conversacion(mensaje)
 
@@ -274,7 +289,6 @@ def responder(mensaje, historial, conversacion_id):
     db.actualizar_titulo(conversacion_id)
 
     return historial, "", panel, conversacion_id, actualizar_selector(conversacion_id)
-
 
 def nueva_conversacion():
 

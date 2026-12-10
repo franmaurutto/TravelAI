@@ -7,8 +7,37 @@ from .validator import validar_itinerario
 
 retriever = crear_retriever(k=4)
 
+def combinar_preferencias(previas, nuevas):
+    """
+    Combina las preferencias de la conversación con las del mensaje nuevo.
+    Si el mensaje nombra OTRO destino, se toma como un viaje nuevo.
+    Si no, se mantienen las anteriores y se cambian solo las indicadas ahora.
+    Devuelve las preferencias combinadas y si es una continuación.
+    """
 
-def planificar_viaje(consulta):
+    if not previas:
+        return nuevas, False
+
+    destino_nuevo = nuevas.get("destino")
+
+    if destino_nuevo and destino_nuevo != previas.get("destino"):
+        return nuevas, False
+
+    combinadas = dict(previas)
+
+    for clave, valor in nuevas.items():
+
+        if clave == "intereses":
+            combinadas["intereses"] = list(dict.fromkeys(
+                (previas.get("intereses") or []) + valor
+            ))
+
+        elif valor is not None:
+            combinadas[clave] = valor
+
+    return combinadas, True
+
+def planificar_viaje(consulta, historial=None, preferencias_previas=None):
 
     # -------------------------
     # 1. Extraer preferencias
@@ -16,7 +45,15 @@ def planificar_viaje(consulta):
 
     print("\n3. Extrayendo preferencias...")
 
-    preferencias = extraer_preferencias(consulta)
+    preferencias_nuevas = extraer_preferencias(consulta)
+
+    preferencias, es_continuacion = combinar_preferencias(
+        preferencias_previas,
+        preferencias_nuevas
+    )
+
+    if es_continuacion:
+        print("   → Continuación del viaje anterior: se mantienen sus preferencias.")
 
     print("\n4. Preferencias extraídas:")
 
@@ -33,7 +70,8 @@ def planificar_viaje(consulta):
         consulta,
         preferencias,
         retriever,
-        generar_respuesta
+        generar_respuesta,
+        historial=historial if es_continuacion else None
     )
 
     # -------------------------

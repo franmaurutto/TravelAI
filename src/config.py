@@ -34,4 +34,4 @@ if not GEOAPIFY_API_KEY:
 # Configuración del modelo
 # --------------------------------------------------
 
-GEMINI_MODEL = "gemini-3.6-flash"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
