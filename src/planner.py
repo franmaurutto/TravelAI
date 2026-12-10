@@ -36,6 +36,7 @@ REGLAS OBLIGATORIAS:
 5. Emplear el CONTEXTO RAG para contextualizar cultural e históricamente cada barrio y parada.
 6. Organizar cada día en tres turnos claros: Mañana, Tarde y Noche (respetando el límite de actividades).
 7. Para cada parada indicar: Nombre del lugar, dirección estimada, qué hacer y por qué se recomienda.
+8. Encabezar cada día con el formato "Día N" (por ejemplo "Día 1"), incluso si el viaje es de un solo día.
 
 CONOCIMIENTO EXPERTO DE LA CIUDAD (RAG):
 {contexto_rag}

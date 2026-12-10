@@ -8,3 +8,4 @@ langchain-text-splitters
 python-dotenv
 tiktoken
 requests
+gradio

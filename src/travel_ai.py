@@ -8,7 +8,7 @@ from .validator import validar_itinerario
 retriever = crear_retriever(k=4)
 
 
-def travel_ai(consulta):
+def planificar_viaje(consulta):
 
     # -------------------------
     # 1. Extraer preferencias
@@ -62,4 +62,18 @@ def travel_ai(consulta):
         for error in validacion["errores"]:
             print(f"      - {error}")
 
-    return respuesta
+    
+    return {
+        "itinerario": respuesta,
+        "preferencias": preferencias,
+        "validacion": validacion
+    }
+
+
+def travel_ai(consulta):
+    """
+    Versión original: devuelve solo el texto del itinerario
+    (la usan main.py y los notebooks).
+    """
+
+    return planificar_viaje(consulta)["itinerario"]
