@@ -1,4 +1,4 @@
-# TravelAI ✈️
+# TravelAI 
 
 Asistente inteligente de planificación de viajes por Argentina. A partir de una consulta en lenguaje natural ("Quiero ir a Mendoza 3 días, somos 2 personas, nos gustan los vinos, en auto"), TravelAI detecta las preferencias del viajero y genera un itinerario personalizado día por día, combinando:
 
