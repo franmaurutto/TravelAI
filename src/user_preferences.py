@@ -23,7 +23,13 @@ def extraer_preferencias(consulta):
         "buenos aires": "Buenos Aires",
         "rosario": "Rosario",
         "córdoba": "Córdoba",
-        "cordoba": "Córdoba"
+        "cordoba": "Córdoba",
+        "mendoza": "Mendoza",
+        "bariloche": "Bariloche",
+        "salta": "Salta",
+        "mar del plata": "Mar del Plata",
+        "mardel": "Mar del Plata",
+        "ushuaia": "Ushuaia"
     }
 
     for nombre, destino in destinos.items():
@@ -136,6 +142,32 @@ def extraer_preferencias(consulta):
             "naturaleza",
             "parques",
             "aire libre"
+        ],
+
+        
+        "aventura": [
+            "aventura",
+            "trekking",
+            "senderismo",
+            "rafting",
+            "kayak",
+            "escalada",
+            "esquí",
+            "esqui"
+        ],
+
+        "playa": [
+            "playa",
+            "balneario",
+            "descanso",
+            "relax"
+        ],
+
+        "vinos": [
+            "vino",
+            "bodega",
+            "enoturismo",
+            "vendimia"
         ]
     }
 

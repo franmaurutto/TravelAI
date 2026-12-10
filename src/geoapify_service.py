@@ -7,6 +7,11 @@ COORDENADAS_DESTINOS = {
     "cordoba": {"lat": -31.4201, "lon": -64.1888},
     "córdoba": {"lat": -31.4201, "lon": -64.1888},
     "rosario": {"lat": -32.9468, "lon": -60.6393},
+    "mendoza": {"lat": -32.8895, "lon": -68.8458},
+    "bariloche": {"lat": -41.1335, "lon": -71.3103},
+    "salta": {"lat": -24.7821, "lon": -65.4232},
+    "mar del plata": {"lat": -38.0055, "lon": -57.5426},
+    "ushuaia": {"lat": -54.8019, "lon": -68.3030},
 }
 
 # Mapeo corregido con categorías oficiales de Geoapify
@@ -14,7 +19,10 @@ MAPEO_CATEGORIAS = {
     "gastronomía": "catering.restaurant,catering.cafe",
     "cultura": "entertainment.culture,entertainment.museum",
     "historia": "heritage,tourism.sights",
-    "naturaleza": "leisure.park,natural"
+    "naturaleza": "leisure.park,natural",
+    "aventura": "natural.mountain,sport,tourism.attraction.viewpoint",
+    "playa": "beach",
+    "vinos": "production.winery,catering.bar"
 }
 
 
