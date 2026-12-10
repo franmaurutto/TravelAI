@@ -7,6 +7,11 @@ from .validator import validar_itinerario
 
 retriever = crear_retriever(k=4)
 
+DESTINOS_DISPONIBLES = (
+    "Buenos Aires, Córdoba, Rosario, Mendoza, Bariloche, "
+    "Salta, Mar del Plata y Ushuaia"
+)
+
 def combinar_preferencias(previas, nuevas):
     """
     Combina las preferencias de la conversación con las del mensaje nuevo.
@@ -39,10 +44,6 @@ def combinar_preferencias(previas, nuevas):
 
 def planificar_viaje(consulta, historial=None, preferencias_previas=None):
 
-    # -------------------------
-    # 1. Extraer preferencias
-    # -------------------------
-
     print("\n3. Extrayendo preferencias...")
 
     preferencias_nuevas = extraer_preferencias(consulta)
@@ -60,9 +61,22 @@ def planificar_viaje(consulta, historial=None, preferencias_previas=None):
     for clave, valor in preferencias.items():
         print(f"   {clave}: {valor}")
 
-    # -------------------------
-    # 2. Generar itinerario
-    # -------------------------
+    if not preferencias.get("destino"):
+
+        print("   → No se reconoció el destino.")
+
+        return {
+            "itinerario": (
+                "No pude reconocer el destino de tu viaje. "
+                f"Por ahora puedo planificar viajes a {DESTINOS_DISPONIBLES}. "
+                "¿A cuál de estos destinos te gustaría ir?"
+            ),
+            "preferencias": preferencias,
+            "validacion": {
+                "valido": False,
+                "errores": ["No se generó un itinerario porque no se reconoció el destino."]
+            }
+        }
 
     print("\n5. Generando plan...")
 
@@ -74,20 +88,12 @@ def planificar_viaje(consulta, historial=None, preferencias_previas=None):
         historial=historial if es_continuacion else None
     )
 
-    # -------------------------
-    # 3. Validar itinerario
-    # -------------------------
-
     print("   → Validando itinerario...")
 
     validacion = validar_itinerario(
         respuesta,
         preferencias
     )
-
-    # -------------------------
-    # 4. Mostrar resultado
-    # -------------------------
 
     if validacion["valido"]:
 

@@ -15,10 +15,6 @@ def extraer_preferencias(consulta):
         "max_actividades_dia": None
     }
 
-    # =========================================================
-    # DESTINO
-    # =========================================================
-
     destinos = {
         "buenos aires": "Buenos Aires",
         "rosario": "Rosario",
@@ -37,10 +33,6 @@ def extraer_preferencias(consulta):
             preferencias["destino"] = destino
             break
 
-    # =========================================================
-    # CANTIDAD DE DÍAS
-    # =========================================================
-
     match = re.search(
         r"(\d+)\s*d[ií]as?",
         texto
@@ -48,15 +40,6 @@ def extraer_preferencias(consulta):
 
     if match:
         preferencias["dias"] = int(match.group(1))
-
-    # =========================================================
-    # CANTIDAD DE PERSONAS
-    # =========================================================
-
-    # Primero buscamos números escritos con dígitos:
-    # "2 personas"
-    # "somos 2 personas"
-    # "viajamos 2 personas"
 
     match = re.search(
         r"\b(\d+)\s*personas?\b",
@@ -67,10 +50,6 @@ def extraer_preferencias(consulta):
         preferencias["personas"] = int(match.group(1))
 
     else:
-        # También aceptamos números escritos con palabras:
-        # "dos personas"
-        # "somos dos personas"
-        # "viajamos tres personas"
 
         numeros_personas = {
             "una": 1,
@@ -94,10 +73,6 @@ def extraer_preferencias(consulta):
                 preferencias["personas"] = numero
                 break
 
-    # =========================================================
-    # PRESUPUESTO
-    # =========================================================
-
     if re.search(r"\bpresupuesto\s+bajo\b", texto):
         preferencias["presupuesto"] = "bajo"
 
@@ -107,15 +82,8 @@ def extraer_preferencias(consulta):
     elif re.search(r"\bpresupuesto\s+alto\b", texto):
         preferencias["presupuesto"] = "alto"
 
-    # También aceptar:
-    # "presupuesto moderado"
-
     elif re.search(r"\bpresupuesto\s+moderado\b", texto):
         preferencias["presupuesto"] = "medio"
-
-    # =========================================================
-    # INTERESES
-    # =========================================================
 
     intereses_disponibles = {
         "gastronomía": [
@@ -138,7 +106,6 @@ def extraer_preferencias(consulta):
         ],
 
         "naturaleza": [
-            "naturaleza",
             "naturaleza",
             "parques",
             "aire libre"
@@ -179,10 +146,6 @@ def extraer_preferencias(consulta):
                 preferencias["intereses"].append(interes)
                 break
 
-    # =========================================================
-    # TRANSPORTE
-    # =========================================================
-
     if re.search(
         r"\b(caminar|caminando|a pie|pie)\b",
         texto
@@ -197,16 +160,6 @@ def extraer_preferencias(consulta):
         texto
     ):
         preferencias["transporte"] = "auto"
-
-    # =========================================================
-    # MÁXIMO DE ACTIVIDADES POR DÍA
-    # =========================================================
-
-    # Ejemplos:
-    # "más de 3 actividades"
-    # "máximo 3 actividades"
-    # "max 3 actividades"
-    # "no queremos más de 3 actividades"
 
     match = re.search(
     r"(?:m[aá]ximo|max|m[aá]s de|hasta)"

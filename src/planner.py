@@ -28,6 +28,21 @@ def formatear_historial(historial):
     return "\n\n".join(lineas)
 
 def construir_prompt(consulta, preferencias, contexto_rag, lugares_api, info_rutas, historial=None):
+    valores_por_defecto = {
+        "destino": "No especificado",
+        "dias": 1,
+        "personas": 1,
+        "presupuesto": "medio",
+        "intereses": ["no especificados"],
+        "transporte": "caminar",
+        "max_actividades_dia": 3
+    }
+
+    preferencias = dict(preferencias)
+
+    for clave, valor in valores_por_defecto.items():
+        if not preferencias.get(clave):
+            preferencias[clave] = valor
     texto_lugares = ""
     if lugares_api:
         texto_lugares = "\n".join(
@@ -39,7 +54,6 @@ def construir_prompt(consulta, preferencias, contexto_rag, lugares_api, info_rut
 
     texto_rutas = info_rutas if info_rutas else "Distancias caminables en la zona."
     
-    # Conversación previa (solo si el usuario está continuando el mismo viaje)
     texto_historial = formatear_historial(historial)
 
     if texto_historial:
@@ -97,8 +111,6 @@ Genera una respuesta cordial y estructurada con el itinerario completo:
 
 def generar_plan(consulta, preferencias, retriever, generar_respuesta, historial=None):
     print("\n   [1/4] 📚 Consultando base de conocimiento RAG...")
-        # Se agregan destino e intereses a la búsqueda para que mensajes cortos
-    # como "cambialo a 2 días" igual encuentren la información del viaje
     consulta_rag = " ".join(
         [preferencias.get("destino") or ""]
         + (preferencias.get("intereses") or [])

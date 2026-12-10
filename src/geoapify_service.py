@@ -1,7 +1,6 @@
 import requests
 from src.config import GEOAPIFY_API_KEY
 
-# Coordenadas centrales de las ciudades soportadas
 COORDENADAS_DESTINOS = {
     "buenos aires": {"lat": -34.6037, "lon": -58.3816},
     "cordoba": {"lat": -31.4201, "lon": -64.1888},
@@ -14,7 +13,6 @@ COORDENADAS_DESTINOS = {
     "ushuaia": {"lat": -54.8019, "lon": -68.3030},
 }
 
-# Mapeo corregido con categorías oficiales de Geoapify
 MAPEO_CATEGORIAS = {
     "gastronomía": "catering.restaurant,catering.cafe",
     "cultura": "entertainment.culture,entertainment.museum",
@@ -24,7 +22,6 @@ MAPEO_CATEGORIAS = {
     "playa": "beach",
     "vinos": "production.winery,catering.bar"
 }
-
 
 def buscar_lugares_geoapify(destino: str, intereses: list = None, limite: int = 6):
     """

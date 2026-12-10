@@ -29,39 +29,73 @@ def contar_dias(itinerario):
 
     return len(dias)
 
+ETIQUETAS_ACTIVIDAD = [
+    "nombre del lugar",
+    "qué hacer",
+    "por qué se recomienda"
+]
 
 def contar_actividades_por_dia(itinerario):
     """
     Cuenta aproximadamente las actividades de cada día.
 
-    Se consideran como actividades las líneas que comienzan
-    con un guion o una viñeta.
+    Gemini suele escribir los encabezados con formato Markdown o
+    emojis (por ejemplo "**Día 1**" o "### 🗓️ Día 1"), por eso se
+    ignoran esos símbolos al buscar el encabezado.
+
+    Como el prompt pide indicar para cada parada "Nombre del lugar",
+    "Qué hacer" y "Por qué se recomienda", se cuenta cuántas veces
+    aparece cada etiqueta en el día y se toma la mayor. Si el día no
+    tiene etiquetas, se cuentan las líneas que empiezan con guion
+    o viñeta, como en la versión original.
     """
 
     lineas = itinerario.splitlines()
 
-    actividades_por_dia = {}
+    etiquetas_por_dia = {}
+    vinetas_por_dia = {}
     dia_actual = None
 
     for linea in lineas:
         linea = linea.strip()
 
-        # Detectar encabezado del día
         match = re.match(
-            r"^Día\s+(\d+)",
+            r"^[\W_]*Día\s+(\d+)",
             linea,
             flags=re.IGNORECASE
         )
 
         if match:
             dia_actual = int(match.group(1))
-            actividades_por_dia[dia_actual] = 0
+            etiquetas_por_dia.setdefault(
+                dia_actual,
+                {etiqueta: 0 for etiqueta in ETIQUETAS_ACTIVIDAD}
+            )
+            vinetas_por_dia.setdefault(dia_actual, 0)
             continue
 
-        # Contar actividades
-        if dia_actual is not None:
-            if linea.startswith("-") or linea.startswith("•"):
-                actividades_por_dia[dia_actual] += 1
+        if dia_actual is None:
+            continue
+
+        linea_minuscula = linea.lower()
+
+        for etiqueta in ETIQUETAS_ACTIVIDAD:
+            if etiqueta in linea_minuscula:
+                etiquetas_por_dia[dia_actual][etiqueta] += 1
+
+        if linea.startswith("-") or linea.startswith("•"):
+            vinetas_por_dia[dia_actual] += 1
+
+    actividades_por_dia = {}
+
+    for dia, conteos in etiquetas_por_dia.items():
+
+        maximo_etiquetas = max(conteos.values())
+
+        if maximo_etiquetas > 0:
+            actividades_por_dia[dia] = maximo_etiquetas
+        else:
+            actividades_por_dia[dia] = vinetas_por_dia[dia]
 
     return actividades_por_dia
 
@@ -74,10 +108,6 @@ def validar_itinerario(itinerario, preferencias):
 
     errores = []
 
-    # -------------------------
-    # Validación de días
-    # -------------------------
-
     dias_generados = contar_dias(itinerario)
     dias_solicitados = preferencias.get("dias")
 
@@ -86,10 +116,6 @@ def validar_itinerario(itinerario, preferencias):
             f"Se solicitaron {dias_solicitados} días, "
             f"pero se generaron {dias_generados}."
         )
-
-    # -------------------------
-    # Validación de actividades
-    # -------------------------
 
     actividades_por_dia = contar_actividades_por_dia(itinerario)
 
@@ -110,10 +136,6 @@ def validar_itinerario(itinerario, preferencias):
                     f"y el máximo permitido es "
                     f"{max_actividades}."
                 )
-
-    # -------------------------
-    # Resultado
-    # -------------------------
 
     if errores:
         return {

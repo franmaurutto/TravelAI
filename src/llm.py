@@ -1,40 +1,61 @@
+import concurrent.futures
 from google import genai
 
 from .config import (
     GEMINI_API_KEY,
-    GEMINI_MODEL
+    GEMINI_MODEL,
+    GEMINI_MODEL_RESPALDO,
+    GEMINI_TIEMPO_MAXIMO
 )
 
 
 client = genai.Client(
     api_key=GEMINI_API_KEY,
     http_options={
-        "timeout": 60001
+        "timeout": GEMINI_TIEMPO_MAXIMO * 1000
     }
 )
 
+ejecutor = concurrent.futures.ThreadPoolExecutor(max_workers=4)
 
 def generar_respuesta(prompt):
+    """
+    Llama a Gemini con el modelo principal. Si falla o no responde en
+    GEMINI_TIEMPO_MAXIMO segundos, reintenta con el modelo de respaldo.
+    """
 
-    try:
+    ultimo_error = None
 
-        print("      → Llamando a Gemini...")
+    for modelo in [GEMINI_MODEL, GEMINI_MODEL_RESPALDO]:
 
-        respuesta = client.interactions.create(
-            model=GEMINI_MODEL,
+        print(f"      → Llamando a Gemini ({modelo})...")
+
+        tarea = ejecutor.submit(
+            client.interactions.create,
+            model=modelo,
             input=prompt
         )
 
-        print("      → Respuesta recibida de Gemini.")
+        try:
 
-        return respuesta.output_text
+            respuesta = tarea.result(timeout=GEMINI_TIEMPO_MAXIMO)
 
-    except Exception as e:
+            print("      → Respuesta recibida de Gemini.")
 
-        print("\n      ❌ Error al comunicarse con Gemini:")
-        print(f"      {e}")
+            return respuesta.output_text
 
-        raise RuntimeError(
-            "No se pudo obtener una respuesta de Gemini. "
-            "Revisá la cuota, la API key y el estado del servicio."
-        ) from e
+        except concurrent.futures.TimeoutError:
+
+            print(f"\n      ⏱ El modelo {modelo} no respondió en {GEMINI_TIEMPO_MAXIMO} segundos.")
+            ultimo_error = TimeoutError(f"{modelo} superó el tiempo máximo")
+
+        except Exception as e:
+
+            print(f"\n      ❌ Error con el modelo {modelo}:")
+            print(f"      {e}")
+            ultimo_error = e
+
+    raise RuntimeError(
+        "No se pudo obtener una respuesta de Gemini. "
+        "Revisá la cuota, la API key y el estado del servicio."
+    ) from ultimo_error
